@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__kobotoolbox__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/kobo-write-guard.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Revisando si la herramienta de Kobo escribe en bloque…"
+          }
+        ]
+      }
+    ]
+  }
+}

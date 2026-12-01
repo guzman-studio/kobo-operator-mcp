@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "kobotoolbox": {
+      "command": "node",
+      "args": [
+        "D:/MCP KOBO/dist/index.js"
+      ],
+      "env": {
+        "KOBO_API_URL": "https://kf.kobotoolbox.org",
+        "KOBO_API_TOKEN": "${KOBO_API_TOKEN}",
+        "KOBO_DEFAULT_PROJECT_UID": ""
+      }
+    }
+  }
+}

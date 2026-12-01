@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+import type { ServerServices } from "../../services.js";
+import { resolveProjectUid, safeToolCall, toolDescription } from "../helpers.js";
+
+export function createKoboExportRepeatGroupsTool(services: ServerServices) {
+  const inputSchema = z.object({
+    projectUid: z.string().optional(),
+    groupName: z.string().optional(),
+  });
+
+  return {
+    name: "kobo_export_repeat_groups",
+    description: toolDescription(
+      "Exporta grupos repetibles de Kobo como hojas separadas dentro de un Excel.",
+      "Export Kobo repeat groups as separate sheets inside an Excel workbook.",
+    ),
+    inputSchema,
+    handler: async (input: z.infer<typeof inputSchema>, context) =>
+      safeToolCall(services, async () => {
+        const projectUid = await resolveProjectUid(
+          services,
+          context.sessionId,
+          input.projectUid,
+        );
+        const job = await services.apis.exports.createExport(projectUid, {
+          format: "xls",
+          name: input.groupName
+            ? `repeat-groups-${input.groupName}`
+            : "repeat-groups-export",
+        });
+        const completed = await services.apis.exports.waitForExport(
+          projectUid,
+          job.uid ?? job.id ?? "",
+        );
+        const downloadUrl =
+          completed.download_url ??
+          completed.result ??
+          completed.url;
+        return {
+          success: completed.status !== "error",
+          data: completed,
+          artifacts: [
+            {
+              kind: "url",
+              name: "repeat-groups.xlsx",
+              mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              url: downloadUrl,
+            },
+          ],
+          warnings: input.groupName
+            ? [
+                "Kobo incluye los grupos repetibles automáticamente en la exportación Excel; groupName se conserva como nombre lógico del job.",
+              ]
+            : undefined,
+          message: `Exportación de grupos repetibles lista.\n${downloadUrl}`,
+        };
+      }),
+  };
+}

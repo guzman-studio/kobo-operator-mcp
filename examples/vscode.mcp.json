@@ -1,0 +1,24 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "kobo-token",
+      "description": "Kobo API token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "kobotoolbox": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "D:/MCP KOBO/dist/index.js"
+      ],
+      "env": {
+        "KOBO_API_URL": "https://kf.kobotoolbox.org",
+        "KOBO_API_TOKEN": "${input:kobo-token}",
+        "KOBO_DEFAULT_PROJECT_UID": ""
+      }
+    }
+  }
+}

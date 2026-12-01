@@ -1,0 +1,3 @@
+[mcp_servers.kobotoolbox]
+command = "node"
+args = ["D:/MCPs/MCP KOBO/dist/index.js"]

@@ -1,0 +1,57 @@
+{
+  "name": "kobo-operator-mcp",
+  "version": "1.0.0",
+  "description": "Operador MCP para administrar KoboToolbox desde lenguaje natural y cualquier cliente compatible.",
+  "type": "module",
+  "bin": {
+    "kobo-operator-mcp": "./dist/index.js",
+    "kobo-mcp": "./dist/index.js",
+    "kobo": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "references",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:test-runtime": "tsc -p tsconfig.test-runtime.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/index.ts",
+    "smoke:live": "tsx scripts/live-smoke.ts",
+    "test": "npm run build:test-runtime && vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "mcp",
+    "kobotoolbox",
+    "kobo",
+    "operator",
+    "claude",
+    "vscode"
+  ],
+  "author": "Eladio Sanchez",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "axios": "^1.9.0",
+    "dotenv": "^16.5.0",
+    "fuse.js": "^7.1.0",
+    "mammoth": "^1.8.0",
+    "xlsx": "^0.18.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "axios-mock-adapter": "^2.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

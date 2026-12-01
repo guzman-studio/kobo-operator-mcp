@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "kobotoolbox": {
+      "command": "node",
+      "args": [
+        "D:/MCP KOBO/dist/index.js"
+      ],
+      "env": {
+        "KOBO_API_URL": "https://kf.kobotoolbox.org",
+        "KOBO_API_TOKEN": "replace_me",
+        "KOBO_DEFAULT_PROJECT_UID": "",
+        "KOBO_REQUEST_TIMEOUT_MS": "30000",
+        "KOBO_MAX_RETRIES": "3",
+        "KOBO_CACHE_TTL_SECONDS": "60",
+        "KOBO_CONFIRMATION_TTL_MS": "300000",
+        "KOBO_SESSION_TTL_MS": "1800000"
+      }
+    }
+  }
+}
