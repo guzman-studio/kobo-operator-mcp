@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "D:/MCP KOBO/dist/index.js"
+        "/ruta/a/kobo-operator-mcp/dist/index.js"
       ],
       "env": {
         "KOBO_API_URL": "https://kf.kobotoolbox.org",
