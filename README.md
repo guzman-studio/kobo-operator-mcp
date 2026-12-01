@@ -1,268 +1,370 @@
-# Kobo Operator MCP
+<p align="center">
+  <img src="./docs/assets/kobo-operator-banner.jpg" alt="Kobo Operator MCP Banner" width="100%" />
+</p>
 
-Servidor MCP en Node.js + TypeScript para operar KoboToolbox con enfoque **MEAL**: diseño del instrumento, despliegue, sharing, recolección, revisión de calidad, corrección, exportación y trazabilidad.
+<h1 align="center">Kobo Operator MCP</h1>
 
-## Qué hace hoy
+<p align="center">
+  <strong>Operador MCP completo para KoBoToolbox</strong> — Diseño de formularios XLSForm, despliegue, permisos, carga masiva con <em>repeat groups</em>, auditoría matemática de calidad de datos (DQA), corrección segura con respaldos y exportación.
+</p>
 
-El catálogo público por defecto está organizado alrededor del ciclo de vida del dato:
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D20.0.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20+" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/MCP-Stdio%20Server-0EA5E9?style=for-the-badge" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/Tools-73%20activas%20(77%20total)-6366F1?style=for-the-badge" alt="77 Tools" />
+  <img src="https://img.shields.io/badge/Tests-204%20passing-10B981?style=for-the-badge" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="License MIT" />
+</p>
 
-- Diseño:
-  `kobo_list_projects`, `kobo_get_project`, `kobo_create_project`, `kobo_update_project`, `kobo_clone_project`, `kobo_archive_project`, `kobo_transfer_ownership`, `kobo_resolve_project`, `kobo_get_project_schema`, `kobo_get_form`, `kobo_list_fields`, `kobo_create_form_nl`, `kobo_create_form_file`, `kobo_validate_xlsform`, `kobo_diff_form`, `kobo_replace_form`
-- Despliegue:
-  `kobo_get_deployment`, `kobo_get_live_links`, `kobo_deploy_form`, `kobo_redeploy_form`
-- Sharing:
-  `kobo_list_permissions`, `kobo_get_effective_permissions`, `kobo_grant_permission`, `kobo_revoke_permission`, `kobo_copy_team`, `kobo_update_sharing_settings`
-- Recolección y calidad:
-  `kobo_create_submission`, `kobo_upsert_submission`, `kobo_search_submissions`, `kobo_resolve_submission`, `kobo_get_submission`, `kobo_edit_submission`, `kobo_duplicate_submission`, `kobo_set_validation_status`, `kobo_delete_submission`
-- Operaciones masivas:
-  `kobo_bulk_edit`, `kobo_bulk_delete`, `kobo_bulk_preview_file`, `kobo_bulk_map_columns`, `kobo_bulk_validate`, `kobo_bulk_create`, `kobo_bulk_upsert`, `kobo_bulk_standardize`, `kobo_bulk_clean`, `kobo_bulk_result_report`
-- Media, exportación y trazabilidad:
-  `kobo_list_submission_media`, `kobo_get_media_file`, `kobo_export_data`, `kobo_export_repeat_groups`, `kobo_get_sync_url`, `kobo_export_list`, `kobo_export_get`, `kobo_export_delete`, `kobo_download_import_template`, `kobo_get_project_activity`, `kobo_get_project_logs`, `kobo_get_account_logs`
+---
 
-Además, el catálogo alto nivel ya consolida estas superficies MEAL:
+## Tabla de contenido
 
-- `kobo_export_data`
-  ahora también exporta subconjuntos filtrados
-- `kobo_get_project_schema`
-  ahora también publica diccionario de datos con artifacts Markdown/CSV/JSON
-- `kobo_bulk_edit`
-  ahora cubre patch, `map_values`, `standardize`, `clean` y `undo` con snapshots MCP
-- `kobo_analyze_submissions`
-  cuenta, agrupa, distribuye y resume validación
-- `kobo_review_submissions`
-  arma review queues, corre checks, detecta duplicados, fusiona y muestra lineage
-- `kobo_connect_project`
-  inspecciona, registra y refresca conexiones entre proyectos
+1. [¿Qué es Kobo Operator MCP?](#-qué-es-kobo-operator-mcp)
+2. [Arquitectura y Flujo de Calidad](#-arquitectura-y-flujo-de-calidad)
+3. [Instalación paso a paso](#-instalación-paso-a-paso)
+4. [Instalación en el PATH (comandos globales)](#-instalación-en-el-path-comandos-globales)
+5. [Conexión con clientes de IA](#-conexión-con-clientes-de-ia)
+6. [Instrucciones, Skills y Hooks para las IAs](#-instrucciones-skills-y-hooks-para-las-ias)
+7. [Tutorial de uso práctico (Prompts reales)](#-tutorial-de-uso-práctico-prompts-reales)
+8. [Catálogo completo de 77 herramientas](#-catálogo-completo-de-77-herramientas)
+9. [Escritura segura, respaldos y CLI](#-escritura-segura-respaldos-y-cli)
+10. [Variables de entorno](#-variables-de-entorno)
+11. [Creador y Licencia](#-creador-y-licencia)
 
-Las responses siguen un contrato consistente:
+---
 
-- `success`
-- `message`
-- `data`
-- `warnings`
-- `artifacts`
-- `requiresConfirmation`
+## ¿Qué es Kobo Operator MCP?
 
-> Documentación completa de arquitectura, flujos y herramientas: [ARQUITECTURA-MCP-KOBO.md](./docs/ARQUITECTURA-MCP-KOBO.md)
+**Kobo Operator MCP** permite administrar todo el ciclo de vida de proyectos **MEAL** en **KoBoToolbox** desde lenguaje natural en cualquier cliente compatible con *Model Context Protocol* (**Claude Desktop, Claude Code, VS Code, Gemini CLI, Antigravity, OpenCode, Trae**).
 
-## Calidad de datos autónoma (masivo, sin eliminar)
+A diferencia de un conector básico de solo lectura, opera de extremo a extremo:
 
-El análisis **no depende de nombres de campo ni de reglas**: infiere del formulario y de los datos reales. Si hay un identificador único (documento, código, folio...) lo reconoce por su forma (casi todo distinto, longitud y formato homogéneos), no por su nombre; si no hay ninguno, lo omite y sigue revisando lo demás. Las instrucciones del usuario (reglas, identidad, tablas maestras, `ignoreFields`) son opcionales y, cuando existen, mandan sobre lo inferido.
+- **Auditoría científica agnóstica (`kobo_dqa` y `kobo_quality_audit`):** no depende de nombres fijos de columnas (`dni`, `ficha`, etc.); infiere tipos ODK/XLSForm, aplica Z-score modificado (MAD), IQR, valores centinela, entropía de Shannon, distancia de Levenshtein, intersección temporal de entrevistas solapadas y colisiones GPS, asignando un índice escalar $Q_i \in [0, 1]$ para clasificar envíos en `approved`, `pending` o `not_approved`.
+- **Edición y carga masiva inteligente:** lee **CSV, XLSX (incluyendo multi-hoja con `repeat groups`) y JSON anidado**, mapea etiquetas legibles a nombres técnicos y opciones internas, compara contra Kobo en flujos `upsert` y exige confirmación explícita (`requiresConfirmation`) antes de mutar datos.
+- **Respaldo y reversión (`undo`):** guarda snapshots locales y XML previos antes de escribir por OpenRosa o `PATCH`, permitiendo revertir lotes completos con `kobo_bulk_edit` (`operation: "undo"`) o `kobo_restore_from_backup`.
+- **Nunca elimina por defecto:** las herramientas destructivas de borrado están ocultas salvo que actives `KOBO_ENABLE_DELETE_TOOLS=true`.
 
-- `kobo_quality_audit` — solo lectura y monitoreo. Detecta atípicos (MAD+IQR), centinelas, negativos, fechas futuras/imposibles, GPS inválido, capturas muy rápidas o solapadas por dispositivo, opciones inválidas, espacios/formatos corregibles, duplicados reales vs claves repetidas con datos distintos y registros idénticos. Compara con la corrida anterior. Genera un Excel con pestaña por categoría y por estado y un `planId`.
-- `kobo_quality_apply` — ejecuta el plan en masa: corrige lo seguro, **relee y re-analiza**, y recién entonces etiqueta con los estados nativos de Kobo: **Aprobado** (limpio), **En espera** (dudoso/atípico), **No aprobado** (duplicado confirmado). Snapshots para deshacer.
-- `kobo_excel_update` — edita desde un Excel enlazando por `_id`, `_uuid` u otro identificador; valida cada celda contra el formulario (etiqueta→código de opción, números, fechas), no escribe celdas inválidas, y tras editar re-analiza solo lo tocado y lo etiqueta.
-- `kobo_copy_between_submissions` — copia información (incluidas fotos, audio y archivos) de un envío a otro del mismo proyecto: por pares, con un Excel de instrucciones por fila o detectando envíos repetidos; rellena vacíos, valida contra las preguntas, verifica releyendo y etiqueta sin borrar nada.
-- `kobo_indicator` — indicador con cascada de filtros, IDs de evidencia y conciliación («esa cifra no cuadra»).
-- `kobo_compare_datasets` — cruza dos fuentes (Kobo/Excel/CSV) infiriendo la clave por solapamiento de valores.
-- `kobo_monitor_progress` — avance, productividad por agrupación (p. ej. quien capturó), metas, cierre proyectado y calidad por grupo.
-- `kobo_audit_log` — bitácora de cambios y cómo deshacerlos.
-- `kobo_set_validation_status` — uno o miles de registros; acepta "Aprobado / En espera / No aprobado".
+---
 
-**Nunca elimina**: los duplicados quedan No aprobado. Las tools de borrado (`kobo_delete_submission`, `kobo_bulk_delete`, `kobo_delete_submissions_by_ids`) están ocultas salvo `KOBO_ENABLE_DELETE_TOOLS=true`. `kobo_delete_submissions_by_ids` borra solo los `_id` indicados, exige que todos estén en el estado de validación esperado (por defecto No aprobado), respalda JSON y adjuntos antes de borrar y verifica releyendo.
+## Arquitectura y Flujo de Calidad
 
-## Legacy
-
-Las tools de infraestructura no desaparecen del código, pero se ocultan del catálogo público por defecto.
-
-Para volver a exponerlas:
-
-```bash
-KOBO_ENABLE_LEGACY_TOOLS=true
+```mermaid
+flowchart LR
+    IA["Cliente IA\n(Claude / Gemini / VS Code)"] -->|MCP stdio| SRV["Kobo Operator MCP\n(73 tools activas)"]
+    SRV --> PROF["Schema Profiler & DQA\n(MAD, IQR, Shannon, Overlaps)"]
+    SRV --> BULK["Bulk Engine\n(CSV / XLSX multi-hoja / JSON)"]
+    SRV --> WRITE["Write Layer\n(API v2 PATCH + OpenRosa fallback)"]
+    WRITE --> KOBO[("KoBoToolbox\nAPI v2 & OpenRosa")]
+    WRITE --> BKP[("Snapshots & XML Backups\n(.kobo-local-state / respaldos-kobo)")]
 ```
 
-Hoy eso vuelve a publicar `kobo_healthcheck`.
+> Documentación técnica interna: [ARQUITECTURA-MCP-KOBO.md](./docs/ARQUITECTURA-MCP-KOBO.md) · [Referencias](./references/00-architecture.md)
 
-## Organización de la carpeta
+---
 
-| Carpeta | Contenido |
-|---|---|
-| `src/` | Código del MCP (lo único que se publica junto con `package.json`, `README.md` y `docs/`) |
-| `tests/` | Pruebas (usan carpetas temporales del sistema; no dejan nada aquí) |
-| `docs/` | Arquitectura y roadmap de mejoras |
-| `references/`, `examples/`, `scripts/` | Guías de diseño, configuraciones por cliente y prueba de humo |
-| `trabajos/` | Datos de los proyectos que se trabajan con el MCP (libros, informes, respaldos). No se publica |
-| `trabajos/respaldos-kobo/` | Respaldos automáticos del MCP (`KOBO_BACKUP_DIR`) |
-| `.kobo-local-state/` | Estado interno del MCP (auditoría y snapshots) |
+## Instalación paso a paso
 
+### Requisitos previos
+- **Node.js 20 o superior**
+- **Token de API de KoBoToolbox** (en Kobo: *Account Settings* → *Security* → *API Key*)
 
-
-- Node.js 20+
-- API key de KoboToolbox
-- Acceso al servidor Kobo objetivo
-
-## Instalación
+### 1. Clonar e instalar dependencias
 
 ```bash
+git clone https://github.com/eladioguzman99-a11y/kobo-operator-mcp.git
+cd kobo-operator-mcp
 npm install
 npm run build
 ```
 
-## Variables de entorno
+### 2. Configurar variables de entorno
 
-Usa [.env.example](/D:/MCP KOBO/.env.example) como plantilla.
+Copia [`.env.example`](./.env.example) a `.env` y coloca tu token:
 
-```bash
+```env
 KOBO_API_URL=https://kf.kobotoolbox.org
-KOBO_API_TOKEN=your_api_token_here
-KOBO_DEFAULT_PROJECT_UID=
-KOBO_ENABLE_LEGACY_TOOLS=false
-KOBO_REQUEST_TIMEOUT_MS=30000
-KOBO_MAX_RETRIES=3
-KOBO_CACHE_TTL_SECONDS=60
-KOBO_CONFIRMATION_TTL_MS=300000
-KOBO_SESSION_TTL_MS=1800000
-KOBO_LOCAL_STATE_DIR=.kobo-local-state
-KOBO_WRITE_ROUTE=auto
-KOBO_BACKUP_DIR=respaldos-kobo
-KOBO_MAX_BULK_RECORDS=500
-KOBO_MAX_OUTPUT_CHARS=60000
-KOBO_ENABLE_DELETE_TOOLS=false
-KOBO_MASK_PII=false
+KOBO_API_TOKEN=tu_api_token_de_kobo
 ```
 
-Notas:
+*(Si usas un servidor propio o humanitario de Kobo, cambia `KOBO_API_URL`, por ejemplo `https://eu.kobotoolbox.org`.)*
 
-- `KOBO_API_TOKEN` es el nombre preferido; `KOBO_TOKEN` sigue funcionando como alias.
-- Si no defines `KOBO_API_URL`, el servidor usa `https://kf.kobotoolbox.org`.
-- `KOBO_MAX_OUTPUT_CHARS`: si una respuesta lo supera, el resultado completo se guarda en `<KOBO_BACKUP_DIR>/salidas/` y al cliente le llega una versión recortada con la ruta (0 = sin tope).
-- `KOBO_ENABLE_DELETE_TOOLS=true` habilita `kobo_delete_submissions_by_ids` y las demás herramientas de borrado (ocultas por defecto). Algunos clientes piden además permitirlas expresamente en su lista de permisos.
-- `KOBO_MASK_PII=true` oculta correos y números largos (documentos, teléfonos; deja los 2 últimos dígitos) en lo que el MCP devuelve al cliente. No cambia lo que se escribe en Kobo ni los respaldos, que necesitan los valores reales. Los mensajes del MCP están solo en español.
-- `kobo_export_data` acepta `localPath` para descargar el archivo listo (la URL de Kobo exige el token).
-- `KOBO_LOCAL_STATE_DIR` guarda snapshots y lineage locales del MCP para `undo` y auditoría.
-
-## Ejecutar
+### 3. Verificar compilación y pruebas
 
 ```bash
-npm run dev
+npm run typecheck
+npm run test
 ```
 
-O compilado:
+---
+
+## Instalación en el PATH (comandos globales)
+
+El paquete expone **3 binarios** en [`package.json`](./package.json):
+
+| Comando | Archivo | Función |
+|---|---|---|
+| `kobo-operator-mcp` | `./dist/index.js` | Servidor MCP principal (`stdio`) |
+| `kobo-mcp` | `./dist/index.js` | Alias corto del servidor MCP |
+| `kobo` | `./dist/cli.js` | CLI de solo lectura en terminal |
+
+Para registrarlos en el `PATH` global de tu sistema:
 
 ```bash
-node dist/index.js
+npm link
 ```
 
-También quedan disponibles los bins:
+Con `npm link`, cualquier actualización que compiles con `npm run build` se refleja automáticamente en los comandos globales sin volver a instalar.
 
-- `kobo-operator-mcp`
-- `kobo-mcp`
+---
 
-## Configuración MCP
+## Conexión con clientes de IA
 
-Ejemplos listos:
-
-- [Claude Desktop](./examples/claude-desktop.config.json)
-- [Claude Code](./examples/claude-code.project.mcp.json)
-- [VS Code MCP](./examples/vscode.mcp.json)
-- [OpenCode](./examples/opencode.json)
-- [Gemini CLI](./examples/gemini.settings.json)
-- [Trae genérico](./examples/trae.generic-mcp.json)
-- [Genérico stdio](./examples/generic-stdio.json)
-- [Guía por cliente](./examples/client-setup.md)
-- [Compatibilidad](./examples/compatibility.md)
-
-Ejemplo mínimo:
+Si ejecutaste `npm link`, puedes usar `"command": "kobo-mcp"` directamente. Si prefieres ruta directa sin `npm link`, usa `"command": "node"` con `"args": ["/ruta/a/kobo-operator-mcp/dist/index.js"]`.
 
 ```json
 {
   "mcpServers": {
     "kobotoolbox": {
       "type": "stdio",
-      "command": "node",
-      "args": ["D:/MCP KOBO/dist/index.js"],
+      "command": "kobo-mcp",
       "env": {
-        "KOBO_API_TOKEN": "your-token-here",
-        "KOBO_API_URL": "https://kf.kobotoolbox.org"
+        "KOBO_API_URL": "https://kf.kobotoolbox.org",
+        "KOBO_API_TOKEN": "tu_api_token_de_kobo"
       }
     }
   }
 }
 ```
 
-## Seguridad
+| Cliente | Ubicación de configuración | Plantilla |
+|---|---|---|
+| **Claude Desktop** | `%APPDATA%\Claude\claude_desktop_config.json` (Windows) | [`claude-desktop.config.json`](./examples/claude-desktop.config.json) |
+| **Claude Code** | `.mcp.json` o `claude mcp add kobotoolbox --scope user -- kobo-mcp` | [`claude-code.project.mcp.json`](./examples/claude-code.project.mcp.json) |
+| **VS Code** | `.vscode/mcp.json` | [`vscode.mcp.json`](./examples/vscode.mcp.json) |
+| **Gemini CLI / Antigravity** | `~/.gemini/settings.json` o `.gemini/settings.json` | [`gemini.settings.json`](./examples/gemini.settings.json) |
+| **OpenCode / Trae / Genérico** | `opencode.json` / `mcpServers` | [`client-setup.md`](./examples/client-setup.md) |
 
-- Las mutaciones sensibles usan confirmación con token.
-- Las operaciones bulk siguen limitadas a 500 registros.
-- Los flujos `upsert` exigen `matchBy` explícito para evitar fusiones ambiguas.
-- La metadata MCP es bilingüe; el contenido al usuario final sale en español.
-- `kobo_create_submission` conserva fallback técnico a OpenRosa cuando la API v2 no acepta `POST /data/`.
+---
 
-## Scripts
+## Instrucciones, Skills y Hooks para las IAs
+
+Este repositorio incluye archivos listos para que los agentes operen con buenas prácticas y guardias de seguridad:
+
+| Recurso | Ruta en el repo | Qué aporta |
+|---|---|---|
+| **Guía general de agentes** | [`AGENTS.md`](./AGENTS.md) | Reglas operativas para Codex, Antigravity y OpenCode |
+| **Guía de Claude** | [`CLAUDE.md`](./CLAUDE.md) | Convenciones y flujo de trabajo en Claude Code |
+| **Skill `kobo-operar`** | [`SKILL.md`](./SKILL.md), [`.agents/skills/kobo-operar/`](./.agents/skills/kobo-operar/SKILL.md), [`.claude/skills/kobo-operar/`](./.claude/skills/kobo-operar/SKILL.md) | Instruye a la IA cómo resolver proyectos, validar archivos y confirmar cambios |
+| **Write Guard Hooks** | [`.claude/hooks/kobo-write-guard.mjs`](./.claude/hooks/kobo-write-guard.mjs), [`.codex/hooks/kobo-write-guard.mjs`](./.codex/hooks/kobo-write-guard.mjs) | Refuerzo de seguridad antes de ejecutar escrituras |
+
+> **Tip:** Si vas a usar el MCP desde **cualquier otro directorio** en tu PC (o desde Claude Desktop), copia la carpeta `.agents/skills/kobo-operar` a tu carpeta global de skills (`~/.agents/skills/` o `~/.claude/skills/`), o pega el contenido de [`SKILL.md`](./SKILL.md) en las instrucciones del proyecto de tu cliente IA.
+
+---
+
+## Tutorial de uso práctico (Prompts reales)
+
+### Caso 1: Auditoría universal de calidad de datos (DQA)
+> *"Analiza la calidad de datos del proyecto X con `kobo_dqa` en modo `profile`. Muéstrame cuántos registros tienen outliers, duplicados, solapamiento temporal o baja precisión GPS, y dime cuáles quedarían aprobados, pendientes o rechazados."*
+
+Luego, para explicar un caso concreto o aplicar los estados:
+> *"Explícame por qué penalizó el envío `123456` (`explain_record`). Después ejecuta `remediate` para etiquetar los limpios como aprobados."*
+
+### Caso 2: Auditoría detallada + corrección desde Excel
+> *"Corre `kobo_quality_audit` sobre el formulario Y y genérame el Excel de hallazgos. Luego aplica los cambios corregidos en `corregidos.xlsx` usando `kobo_excel_update` y re-valida lo editado."*
+
+### Caso 3: Carga masiva con grupos repetidos (`repeat groups`)
+> *"Descarga la plantilla del proyecto Z con `kobo_download_import_template`. Luego valida este Excel multi-hoja (`datos.xlsx`) que trae la hoja principal y la hoja `r_miembro`, y haz `kobo_bulk_upsert` comparando por `id_ficha`."*
+
+### Caso 4: Aprobar o corregir en lote con posibilidad de deshacer
+> *"Busca los envíos con estado `pending` donde `municipio` sea `Gracias`, estandariza el campo `comunidad` a `titlecase` con `kobo_bulk_edit` y luego dime el `batchId` por si necesito hacer `undo`."*
+
+### Caso 5: Cruce de bases y monitoreo de metas
+> *"Compara los envíos de Kobo contra `seleccionados.xlsx` con `kobo_compare_datasets` para ver quién falta por encuestar, y muéstrame el avance por encuestador con `kobo_monitor_progress`."*
+
+---
+
+## Catálogo completo de 77 herramientas
+
+El catálogo público expone **73 herramientas activas por defecto**, más **3 herramientas de borrado** (`KOBO_ENABLE_DELETE_TOOLS=true`) y **1 herramienta legacy** (`KOBO_ENABLE_LEGACY_TOOLS=true`).
+
+<details>
+<summary><strong>1. Proyectos y Conexiones (9 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_list_projects` | Lista proyectos disponibles en la cuenta |
+| `kobo_get_project` | Obtiene detalle y metadatos de un proyecto |
+| `kobo_resolve_project` | Resuelve un proyecto por nombre o alias fuzzy |
+| `kobo_create_project` | Crea un nuevo proyecto en KoBoToolbox |
+| `kobo_update_project` | Actualiza nombre, descripción o settings |
+| `kobo_clone_project` | Clona un proyecto existente |
+| `kobo_archive_project` | Archiva o desarchiva un proyecto |
+| `kobo_transfer_ownership` | Transfiere la propiedad del proyecto |
+| `kobo_connect_project` | Inspecciona, registra y refresca proyectos conectados |
+
+</details>
+
+<details>
+<summary><strong>2. Formularios XLSForm, Esquemas y Despliegue (14 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_get_project_schema` | Obtiene esquema completo y genera diccionario de datos (MD/CSV/JSON) |
+| `kobo_get_form` | Devuelve el contenido XLSForm/JSON del formulario |
+| `kobo_list_fields` | Lista campos, etiquetas, tipos y opciones |
+| `kobo_create_form_nl` | Construye un formulario XLSForm desde lenguaje natural |
+| `kobo_create_form_file` | Crea formulario desde archivo (CSV, XLSX, DOCX, etc.) |
+| `kobo_validate_xlsform` | Valida sintaxis, lógica y referencias del XLSForm |
+| `kobo_diff_form` | Compara versiones del formulario |
+| `kobo_replace_form` | Reemplaza el formulario de un proyecto |
+| `kobo_get_deployment` | Consulta estado del despliegue activo |
+| `kobo_get_live_links` | Obtiene enlaces Enketo (web, offline, preview, único) |
+| `kobo_deploy_form` | Despliega el formulario por primera vez |
+| `kobo_redeploy_form` | Redespliega una nueva versión del formulario |
+
+*(Más `kobo_export_repeat_groups` y `kobo_download_import_template` en la categoría de exportación.)*
+
+</details>
+
+<details>
+<summary><strong>3. Permisos y Sharing (6 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_list_permissions` | Lista asignaciones de permisos del proyecto |
+| `kobo_get_effective_permissions` | Consulta permisos efectivos y acceso anónimo |
+| `kobo_grant_permission` | Otorga permisos a un usuario |
+| `kobo_revoke_permission` | Revoca permisos a un usuario |
+| `kobo_copy_team` | Copia permisos de equipo desde otro proyecto |
+| `kobo_update_sharing_settings` | Configura privacidad y envíos públicos |
+
+</details>
+
+<details>
+<summary><strong>4. Calidad de Datos, Auditoría DQA y Monitoreo MEAL (12 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_dqa` | Motor DQA matemático agnóstico ($Q_i \in [0,1]$, MAD, IQR, Shannon, Overlaps, `profile` / `remediate` / `explain_record`) |
+| `kobo_quality_audit` | Auditoría autónoma integral con reporte Excel por categoría y `planId` |
+| `kobo_quality_apply` | Ejecuta el plan de calidad, re-analiza y etiqueta estados nativos |
+| `kobo_review_submissions` | Colas de revisión, reglas, detección/fusión de duplicados y `lineage` |
+| `kobo_analyze_submissions` | Conteos, agrupaciones, distribución por campo y resumen de validación |
+| `kobo_check_rules` | Evalúa reglas declarativas (`required`, `pattern`, `placeholder`, `date`, `duplicate`, `count`) |
+| `kobo_normalize_values` | Propone unificación de texto (tildes, mayúsculas, typos) |
+| `kobo_indicator` | Cálculo de indicadores con cascada de filtros y conciliación |
+| `kobo_compare_datasets` | Cruza dos fuentes (Kobo/Excel/CSV) infiriendo la clave |
+| `kobo_monitor_progress` | Avance de recolección, productividad por encuestador y metas |
+| `kobo_audit_log` | Bitácora local de cambios y batches MCP |
+| `kobo_set_validation_status` | Cambia estado de validación (`approved`, `pending`, `not_approved`) en uno o miles de registros |
+
+</details>
+
+<details>
+<summary><strong>5. Envíos Individuales, Edición Segura y Operaciones Masivas (21 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_create_submission` | Crea un envío (con fallback automático a OpenRosa) |
+| `kobo_upsert_submission` | Crea o actualiza un envío según `matchBy` |
+| `kobo_search_submissions` | Busca y filtra envíos por texto, campos, fechas o estado |
+| `kobo_resolve_submission` | Resuelve un envío ambiguo por nombre/ID |
+| `kobo_get_submission` | Obtiene un envío completo por `_id` |
+| `kobo_edit_submission` | Edita campos (soporta rutas `grupo/rep[i]/campo`) |
+| `kobo_apply_changes` | Aplica lote de cambios reanudable con precondiciones `expect` y `addRepeatRows`/`removeRepeatRows` |
+| `kobo_changes_from_table` | Convierte Excel/CSV en plan de cambios para `kobo_apply_changes` |
+| `kobo_copy_between_submissions` | Copia campos y adjuntos entre envíos del mismo proyecto |
+| `kobo_restore_from_backup` | Restaura envíos o ediciones desde el respaldo XML local |
+| `kobo_duplicate_submission` | Duplica un envío existente con overrides |
+| `kobo_bulk_edit` | Edición masiva (`patch`, `map_values`, `standardize`, `clean`, `undo`) |
+| `kobo_bulk_preview_file` | Previsualiza CSV, XLSX o JSON antes de importar |
+| `kobo_bulk_map_columns` | Muestra el mapeo automático columnas $\leftrightarrow$ formulario |
+| `kobo_bulk_validate` | Valida filas, opciones y obligatorios contra el esquema |
+| `kobo_bulk_create` | Crea envíos masivos (soporta JSON anidado y XLSX multi-hoja con `repeat groups`) |
+| `kobo_bulk_upsert` | Upsert masivo por `matchBy` (soporta `repeat groups`) |
+| `kobo_bulk_standardize` | Estandariza texto masivamente (`trim`, `titlecase`, `normalize_accents`, etc.) |
+| `kobo_bulk_clean` | Limpia o enmascara campos masivamente |
+| `kobo_bulk_result_report` | Genera reporte de resultados de operaciones masivas |
+| `kobo_excel_update` | Actualiza envíos existentes desde Excel validando cada celda y re-etiquetando |
+
+</details>
+
+<details>
+<summary><strong>6. Multimedia, Exportación y Trazabilidad (13 tools)</strong></summary>
+
+| Tool | Descripción |
+|---|---|
+| `kobo_list_submission_media` | Lista adjuntos (fotos, audio, archivos) de un envío |
+| `kobo_get_media_file` | Descarga u obtiene URL de un archivo multimedia |
+| `kobo_fetch_attachments` | Descarga adjuntos filtrados por campo a carpeta local junto a metadatos |
+| `kobo_export_data` | Exporta datos (CSV/XLSX) con soporte para subconjuntos filtrados y descarga a `localPath` |
+| `kobo_export_repeat_groups` | Exporta grupos repetibles en Excel multi-hoja |
+| `kobo_get_sync_url` | Obtiene URL de sincronización de datos |
+| `kobo_export_list` | Lista exportaciones del proyecto |
+| `kobo_export_get` | Consulta estado/detalle de una exportación |
+| `kobo_export_delete` | Elimina una exportación |
+| `kobo_download_import_template` | Genera plantilla XLSX/CSV lista para importar (incluye hojas por `repeat group`) |
+| `kobo_get_project_activity` | Historial de actividad del proyecto en Kobo |
+| `kobo_get_project_logs` | Logs del proyecto |
+| `kobo_get_account_logs` | Logs de la cuenta |
+
+</details>
+
+<details>
+<summary><strong>7. Herramientas Opcionales (Borrado y Legacy — 4 tools ocultas por defecto)</strong></summary>
+
+| Tool | Variable para habilitar | Descripción |
+|---|---|---|
+| `kobo_delete_submission` | `KOBO_ENABLE_DELETE_TOOLS=true` | Elimina un envío por `_id` |
+| `kobo_bulk_delete` | `KOBO_ENABLE_DELETE_TOOLS=true` | Elimina envíos filtrados masivamente |
+| `kobo_delete_submissions_by_ids` | `KOBO_ENABLE_DELETE_TOOLS=true` | Elimina por lista exacta de `_id` tras respaldar JSON/XML/adjuntos |
+| `kobo_healthcheck` | `KOBO_ENABLE_LEGACY_TOOLS=true` | Diagnóstico legacy de conectividad |
+
+</details>
+
+---
+
+## Escritura segura, respaldos y CLI
+
+- **Ruta de escritura (`KOBO_WRITE_ROUTE=auto`):** intenta `PATCH` en API v2 y, si Kobo devuelve error de servidor, reenvía automáticamente la instancia XML por **OpenRosa** manteniendo `_id`, restaurando `_validation_status` y guardando respaldo XML previo en `KOBO_BACKUP_DIR`.
+- **Confirmación obligatoria:** las mutaciones sensibles devuelven `requiresConfirmation` con vista previa de filas afectadas y un `confirmationToken` temporal antes de ejecutarse.
+- **CLI `kobo` (solo lectura):** tras `npm run build && npm link`, puedes consultar rápido desde cualquier terminal:
 
 ```bash
-npm run typecheck
-npm run build
-npm test
-```
-
-## Referencias
-
-- Arquitectura: [00-architecture.md](./references/00-architecture.md)
-- Intelligence core: [01-intelligence-core.md](./references/01-intelligence-core.md)
-- Tool registry: [02-tool-registry.md](./references/02-tool-registry.md)
-- API client: [03-api-client.md](./references/03-api-client.md)
-- Form builder: [04-form-builder.md](./references/04-form-builder.md)
-- Safety patterns: [05-safety-patterns.md](./references/05-safety-patterns.md)
-
-## Escritura segura, respaldos y restauración
-
-Todas las herramientas que modifican contenido comparten una capa de escritura:
-
-- **`KOBO_WRITE_ROUTE`** (`auto` por defecto): intenta el PATCH de la API y, si Kobo responde con error de servidor (5xx/404/405), reenvía la instancia por **OpenRosa** (el mecanismo de Enketo). Recuerda 10 minutos que el PATCH falló para no repetirlo. `openrosa` lo usa siempre; `patch` nunca.
-- Cada edición por OpenRosa **conserva el `_id`**, **restaura el estado de validación** (Kobo lo borra al reenviar), acepta rutas con posición de repetición (`grupo/repeticion[2]/campo`) y **guarda el XML anterior** en `KOBO_BACKUP_DIR`.
-- **Aviso de campos calculados:** Kobo no recalcula los campos `calculate` al reenviar. Las herramientas detectan los que dependen de lo editado (p. ej. edad respecto de la fecha de nacimiento) y los listan.
-- **Errores con causa:** los mensajes incluyen el estado HTTP, el método, la ruta y un trozo del cuerpo de la respuesta.
-- **Auditoría:** `kobo_edit_submission`, `kobo_apply_changes`, `kobo_delete_submissions_by_ids` y `kobo_restore_from_backup` registran lotes consultables con `kobo_audit_log`.
-
-### Herramientas
-
-| Herramienta | Qué hace |
-|---|---|
-| `kobo_edit_submission` | Edita campos (con posición de repetición), copia adjuntos entre envíos y retira filas de un grupo repetible. |
-| `kobo_apply_changes` | Aplica una lista de cambios (directa, de un archivo JSON o de otra herramienta) a muchos envíos con una sola confirmación: `submissionId`, `changes`, `attachFiles`, `addRepeatRows` (añade filas a un grupo repetible; con `uniqueBy` no duplica si se repite), `removeRepeatRows`, y **`expect`** (condiciones previas: solo escribe si el valor actual es el esperado). Es **reanudable**: lo que ya tiene los valores se omite. Si los cambios vienen de un archivo, escribe `<archivo>.resultados.json`; si son directos, devuelve los resultados en la respuesta. |
-| `kobo_restore_from_backup` | Deshace una edición o vuelve a crear un envío eliminado desde su XML respaldado (con adjuntos). |
-| `kobo_delete_submissions_by_ids` | (Requiere `KOBO_ENABLE_DELETE_TOOLS=true`.) Borra solo los `_id` indicados, exige el estado esperado, respalda JSON, XML y adjuntos y verifica releyendo. |
-
-Flujo recomendado: **respaldar → vista previa → confirmar → verificar**. Los respaldos contienen datos personales sin cifrar: protege `KOBO_BACKUP_DIR`.
-
-## Calidad de datos y correcciones desde Excel
-
-Funcionan con **cualquier formulario**: nada está fijo a un proyecto. Las rutas de campos usan la sintaxis de Kobo (`grupo/campo`) y admiten grupos repetibles:
-
-| Sintaxis | Significado |
-|---|---|
-| `grupo/rep[3]/campo` | la 3.ª repetición |
-| `grupo/rep[@clave=ABC]/campo` | la repetición cuyo `clave` vale `ABC` (no cambia si se retiran otras filas) |
-| `grupo/rep[*]/campo` | todas las repeticiones (solo en reglas) |
-
-### `kobo_check_rules` (solo lectura)
-Revisa la calidad con reglas descritas en datos: `required` (vacío), `pattern` (patrón), `placeholder` (valores de relleno o dígitos repetidos), `date` (futuras, anteriores, marcadores como 1900-01-01), `duplicate` (clave repetida) y `count` (la suma de campos debe igualar un total y/o el número de repeticiones). Cada regla acepta `when` para limitarse a ciertos casos (en repeticiones, sobre la misma fila). Devuelve resumen y muestra, y con `outputPath` guarda el informe completo en Excel o CSV.
-
-### `kobo_changes_from_table` (adaptador de entrada; no escribe en Kobo)
-Convierte una tabla (Excel/CSV) en una lista de cambios para `kobo_apply_changes`: compara con Kobo, omite lo que ya está igual, avisa de envíos y filas inexistentes y guarda como condición previa (`expect`) el valor actual. La tabla es solo una fuente posible: la lista de cambios también puede venir de otra herramienta o escribirse a mano. Con `repeat` cada fila corrige una fila de un grupo repetible identificado por su clave.
-
-### `kobo_normalize_values` (solo lectura)
-Propone unificar los valores de un campo de texto (mayúsculas, espacios, tildes, errores de tecla y, con `allowSubset`, nombres incompletos), también en repeticiones con `[*]`. Elige la variante más usada, muestra los grupos para revisarlos, permite forzar resultados con `overrides` y devuelve los cambios (con `expect`) para `kobo_apply_changes`.
-
-### `kobo_fetch_attachments` (solo lectura)
-Descarga a una carpeta local los adjuntos (fotos de documentos, etc.) de envíos concretos, filtrando por campo (`grupo/rep[*]/foto`) y devolviendo junto a cada archivo los valores registrados de su misma fila (`compareFields`). Sirve para abrir la imagen, leerla y compararla con lo registrado. No vuelve a bajar lo ya descargado y tiene un tope por llamada (`maxFiles`).
-
-### Flujo completo
-`kobo_check_rules` → corregir el Excel → `kobo_changes_from_table` → `kobo_apply_changes` (vista previa, confirmación, respaldo, verificación) → `kobo_restore_from_backup` si hace falta deshacer.
-
-El tope por operación masiva es 500 registros y se cambia con `KOBO_MAX_BULK_RECORDS`.
-
-## CLI `kobo`
-
-`npm run build && npm link` instala el comando `kobo` en el PATH. Es de **solo lectura**: usa las mismas
-herramientas del MCP (mismos filtros y exportaciones) y rechaza cualquier escritura. `kobo help` lista todo.
-
-```bash
+kobo help
 kobo find mi-form codigo=123 --fields codigo,estado,_validation_status
 kobo fields mi-form --search hogar --limit 20
 kobo export mi-form --out ./datos.csv --approved --names
 ```
 
-Los alias de proyecto (`mi-form` → UID) van en `.kobo-aliases.json` junto al MCP (o en `KOBO_ALIASES_FILE`):
-`{ "mi-form": "aAbBcC…" }`. El archivo está en `.gitignore`.
+*(Los alias de proyecto van en `.kobo-aliases.json`: `{ "mi-form": "aAbBcC..." }`.)*
+
+---
+
+## Variables de entorno
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `KOBO_API_URL` | `https://kf.kobotoolbox.org` | URL base de tu instancia KoBoToolbox |
+| `KOBO_API_TOKEN` | — | Token API de Kobo (`KOBO_TOKEN` funciona como alias) |
+| `KOBO_DEFAULT_PROJECT_UID` | — | UID por defecto si no se especifica proyecto |
+| `KOBO_WRITE_ROUTE` | `auto` | `auto`, `openrosa` o `patch` |
+| `KOBO_LOCAL_STATE_DIR` | `.kobo-local-state` | Directorio local de snapshots, auditoría y `undo` |
+| `KOBO_BACKUP_DIR` | `respaldos-kobo` | Directorio local de respaldos XML/JSON y salidas largas |
+| `KOBO_MAX_BULK_RECORDS` | `500` | Límite máximo por operación masiva |
+| `KOBO_MAX_OUTPUT_CHARS` | `60000` | Tope de salida antes de volcar a archivo local |
+| `KOBO_ENABLE_DELETE_TOOLS` | `false` | Habilita herramientas de borrado |
+| `KOBO_ENABLE_LEGACY_TOOLS` | `false` | Habilita `kobo_healthcheck` |
+| `KOBO_MASK_PII` | `false` | Enmascara correos y números largos en respuestas al cliente |
+| `KOBO_REQUEST_TIMEOUT_MS` | `30000` | Timeout HTTP en milisegundos |
+| `KOBO_MAX_RETRIES` | `3` | Reintentos automáticos ante fallos transitorios |
+
+---
+
+## Creador y Licencia
+
+- **Creador y mantenedor:** **Eladio Sanchez** ([@eladioguzman99-a11y](https://github.com/eladioguzman99-a11y))
+- **Repositorio oficial:** [github.com/eladioguzman99-a11y/kobo-operator-mcp](https://github.com/eladioguzman99-a11y/kobo-operator-mcp)
+- **Licencia:** Distribuido bajo licencia **MIT** — consulta el archivo [`LICENSE`](./LICENSE) para más detalles.
