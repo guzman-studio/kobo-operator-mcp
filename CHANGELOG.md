@@ -8,6 +8,7 @@
   - `vitest` 3 → 5.1.2 (solo desarrollo).
   - `npm audit fix` aplicado para las transitivas.
 - Pruebas: 204 pasan; `npx tsc --noEmit` sin errores; `npm run build` correcto.
+- **Instalación para cualquiera**: `npx -y kobo-operator-mcp` (sin clonar). `src/index.ts` ahora empieza con `#!/usr/bin/env node`; sin eso, en Windows el atajo de npx abría el `.js` con la asociación del sistema y salía sin error. `dist/` se incluye en el repositorio y se quitó el script `prepare`, porque `npm install -g github:...` dejaba una copia incompleta en Windows. README reescrito: `npx` como forma principal y clonar solo para desarrollo.
 
 ## Sin publicar — 2026-11-12
 

@@ -24,14 +24,12 @@
 1. [¿Qué es Kobo Operator MCP?](#-qué-es-kobo-operator-mcp)
 2. [Arquitectura y Flujo de Calidad](#-arquitectura-y-flujo-de-calidad)
 3. [Instalación paso a paso](#-instalación-paso-a-paso)
-4. [Instalación en el PATH (comandos globales)](#-instalación-en-el-path-comandos-globales)
-5. [Conexión con clientes de IA](#-conexión-con-clientes-de-ia)
-6. [Instrucciones, Skills y Hooks para las IAs](#-instrucciones-skills-y-hooks-para-las-ias)
-7. [Tutorial de uso práctico (Prompts reales)](#-tutorial-de-uso-práctico-prompts-reales)
-8. [Catálogo completo de 77 herramientas](#-catálogo-completo-de-77-herramientas)
-9. [Escritura segura, respaldos y CLI](#-escritura-segura-respaldos-y-cli)
-10. [Variables de entorno](#-variables-de-entorno)
-11. [Creador y Licencia](#-creador-y-licencia)
+4. [Instrucciones, Skills y Hooks para las IAs](#-instrucciones-skills-y-hooks-para-las-ias)
+5. [Tutorial de uso práctico (Prompts reales)](#-tutorial-de-uso-práctico-prompts-reales)
+6. [Catálogo completo de 77 herramientas](#-catálogo-completo-de-77-herramientas)
+7. [Escritura segura, respaldos y CLI](#-escritura-segura-respaldos-y-cli)
+8. [Variables de entorno](#-variables-de-entorno)
+9. [Creador y Licencia](#-creador-y-licencia)
 
 ---
 
@@ -67,84 +65,72 @@ flowchart LR
 ## Instalación paso a paso
 
 ### Requisitos previos
-- **Node.js 20 o superior**
-- **Token de API de KoBoToolbox** (en Kobo: *Account Settings* → *Security* → *API Key*)
+- **Node.js 20 o superior** (incluye `npx`)
+- **Token de API de KoboToolbox** (en Kobo: *Account Settings* → *Security* → *API Key*)
+- **URL de tu servidor de Kobo**: `https://kf.kobotoolbox.org` o la de tu organización (por ejemplo `https://eu.kobotoolbox.org`)
 
-### 1. Instalar dependencias y compilar
+### 1. Registrar el MCP en tu IA
 
-Desde la carpeta del proyecto (la que contiene este `README.md`):
+No hace falta clonar ni instalar nada aparte: `npx` descarga `kobo-operator-mcp` la primera vez y lo ejecuta.
 
-```bash
-npm install
-npm run build
-```
-
-### 2. Configurar variables de entorno
-
-Copia [`.env.example`](./.env.example) a `.env` y coloca tu token:
-
-```env
-KOBO_API_URL=https://kf.kobotoolbox.org
-KOBO_API_TOKEN=tu_api_token_de_kobo
-```
-
-*(Si usas un servidor propio o humanitario de Kobo, cambia `KOBO_API_URL`, por ejemplo `https://eu.kobotoolbox.org`.)*
-
-### 3. Verificar compilación y pruebas
+**Claude Code** (un solo comando):
 
 ```bash
-npm run typecheck
-npm run test
+claude mcp add kobotoolbox --scope user -e KOBO_API_URL=https://kf.kobotoolbox.org -e KOBO_API_TOKEN=TU_TOKEN -- npx -y kobo-operator-mcp
 ```
 
----
-
-## Instalación en el PATH (comandos globales)
-
-El paquete expone **3 binarios** en [`package.json`](./package.json):
-
-| Comando | Archivo | Función |
-|---|---|---|
-| `kobo-operator-mcp` | `./dist/index.js` | Servidor MCP principal (`stdio`) |
-| `kobo-mcp` | `./dist/index.js` | Alias corto del servidor MCP |
-| `kobo` | `./dist/cli.js` | CLI de solo lectura en terminal |
-
-Para registrarlos en el `PATH` global de tu sistema:
-
-```bash
-npm link
-```
-
-Con `npm link`, cualquier actualización que compiles con `npm run build` se refleja automáticamente en los comandos globales sin volver a instalar.
-
----
-
-## Conexión con clientes de IA
-
-El servidor no se instala en ningún otro lado: se registra en la configuración MCP de cada IA (Claude Code, Claude Desktop, VS Code, etc.), que lo arranca desde la carpeta del proyecto. Usa la ruta absoluta de `dist/index.js` (`node`), o el comando global `kobo-mcp` si ejecutaste `npm link`.
+**Otros clientes** (Claude Desktop, VS Code, Gemini, etc.): agrega este bloque al archivo de configuración MCP del cliente:
 
 ```json
 {
   "mcpServers": {
     "kobotoolbox": {
-      "type": "stdio",
-      "command": "kobo-mcp",
+      "command": "npx",
+      "args": ["-y", "kobo-operator-mcp"],
       "env": {
         "KOBO_API_URL": "https://kf.kobotoolbox.org",
-        "KOBO_API_TOKEN": "tu_api_token_de_kobo"
+        "KOBO_API_TOKEN": "TU_TOKEN"
       }
     }
   }
 }
 ```
 
-| Cliente | Ubicación de configuración | Plantilla |
-|---|---|---|
-| **Claude Desktop** | `%APPDATA%\Claude\claude_desktop_config.json` (Windows) | [`claude-desktop.config.json`](./examples/claude-desktop.config.json) |
-| **Claude Code** | `.mcp.json` o `claude mcp add kobotoolbox --scope user -- kobo-mcp` | [`claude-code.project.mcp.json`](./examples/claude-code.project.mcp.json) |
-| **VS Code** | `.vscode/mcp.json` | [`vscode.mcp.json`](./examples/vscode.mcp.json) |
-| **Gemini CLI / Antigravity** | `~/.gemini/settings.json` o `.gemini/settings.json` | [`gemini.settings.json`](./examples/gemini.settings.json) |
-| **OpenCode / Trae / Genérico** | `opencode.json` / `mcpServers` | [`client-setup.md`](./examples/client-setup.md) |
+| Cliente | Ubicación de configuración |
+|---|---|
+| **Claude Code** | `claude mcp add` (comando de arriba) o `.mcp.json` |
+| **Claude Desktop** | `%APPDATA%\Claude\claude_desktop_config.json` (Windows) · `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) |
+| **VS Code** | `.vscode/mcp.json` |
+| **Gemini CLI / Antigravity** | `~/.gemini/settings.json` o `.gemini/settings.json` |
+| **OpenCode / Trae / Genérico** | `opencode.json` / `mcpServers` ([guía](./examples/client-setup.md)) |
+
+Reinicia el cliente después de agregarlo.
+
+### 2. Verificar
+
+En Claude Code, `claude mcp list` debe mostrar `kobotoolbox`, y `/mcp` debe listar sus herramientas. En otros clientes, revisa que aparezca el servidor `kobotoolbox` con sus herramientas.
+
+### Solución de problemas
+
+- **"KOBO_API_TOKEN not set" o error de autenticación:** revisa que el token esté en el bloque `env` y que no haya expirado o sido revocado.
+- **Servidor EU o instancia propia:** cambia `KOBO_API_URL` por la URL de tu servidor.
+- **La primera ejecución tarda:** `npx` descarga el paquete; las siguientes veces arranca directo.
+- **`npx: command not found`:** instala Node.js 20 o superior y abre una terminal nueva.
+
+### Para desarrolladores (clonar el repositorio)
+
+Solo si vas a modificar el código:
+
+```bash
+git clone https://github.com/guzman-studio/kobo-operator-mcp.git
+cd kobo-operator-mcp
+npm install
+npm run build
+npm run typecheck
+npm run test
+```
+
+Para pruebas locales, copia [`.env.example`](./.env.example) a `.env` y coloca tu token. Los registros de cliente pueden apuntar a `node /ruta/al/proyecto/dist/index.js` en vez de `npx`.
 
 ---
 

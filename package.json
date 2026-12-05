@@ -4,9 +4,9 @@
   "description": "Operador MCP para administrar KoboToolbox desde lenguaje natural y cualquier cliente compatible.",
   "type": "module",
   "bin": {
-    "kobo-operator-mcp": "./dist/index.js",
-    "kobo-mcp": "./dist/index.js",
-    "kobo": "./dist/cli.js"
+    "kobo-operator-mcp": "dist/index.js",
+    "kobo-mcp": "dist/index.js",
+    "kobo": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
