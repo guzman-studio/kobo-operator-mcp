@@ -49,7 +49,7 @@ const inputSchema = z.object({
     .default("_id")
     .describe("Campo de Kobo contra el que se compara matchColumn (_id, _uuid o cualquier campo del formulario)"),
   columnMap: z
-    .record(z.string())
+    .record(z.string(), z.string())
     .optional()
     .describe("columna Excel → campo Kobo. Sin esto, cada columna se busca por el mismo nombre en el formulario"),
   statusColumn: z

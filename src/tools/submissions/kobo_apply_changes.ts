@@ -13,9 +13,9 @@ import { calculationWarningText, calculationWarnings, recordAudit } from "./writ
 
 const planItemSchema = z.object({
   submissionId: z.union([z.string().min(1), z.number().int().positive()]),
-  changes: z.record(z.unknown()).default({}),
+  changes: z.record(z.string(), z.unknown()).default({}),
   /** Condiciones previas: solo se escribe si el valor actual de cada campo es el indicado. */
-  expect: z.record(z.string()).optional(),
+  expect: z.record(z.string(), z.string()).optional(),
   removeRepeatRows: z
     .object({
       path: z.string().min(1),
@@ -27,7 +27,7 @@ const planItemSchema = z.object({
   addRepeatRows: z
     .object({
       path: z.string().min(1),
-      rows: z.array(z.record(z.string())).min(1).max(500),
+      rows: z.array(z.record(z.string(), z.string())).min(1).max(500),
       uniqueBy: z.array(z.string().min(1)).optional(),
     })
     .optional(),

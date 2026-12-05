@@ -64,7 +64,7 @@ export function createKoboCheckRulesTool(services: ServerServices) {
     /** Campo que se muestra como etiqueta de cada envío en el informe. */
     labelField: z.string().optional(),
     validationStatus: z.enum(["approved", "rejected", "pending", "not_approved", "all"]).default("all"),
-    filters: z.record(z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     /** Cuántos hallazgos devolver en la respuesta (el informe completo va al archivo). */
     sampleSize: z.number().int().min(0).max(100).default(15),
     /** Guarda todos los hallazgos en un Excel (.xlsx) o CSV (.csv). */

@@ -70,11 +70,11 @@ flowchart LR
 - **Node.js 20 o superior**
 - **Token de API de KoBoToolbox** (en Kobo: *Account Settings* → *Security* → *API Key*)
 
-### 1. Clonar e instalar dependencias
+### 1. Instalar dependencias y compilar
+
+Desde la carpeta del proyecto (la que contiene este `README.md`):
 
 ```bash
-git clone https://github.com/eladioguzman99-a11y/kobo-operator-mcp.git
-cd kobo-operator-mcp
 npm install
 npm run build
 ```
@@ -121,7 +121,7 @@ Con `npm link`, cualquier actualización que compiles con `npm run build` se ref
 
 ## Conexión con clientes de IA
 
-Si ejecutaste `npm link`, puedes usar `"command": "kobo-mcp"` directamente. Si prefieres ruta directa sin `npm link`, usa `"command": "node"` con `"args": ["/ruta/a/kobo-operator-mcp/dist/index.js"]`.
+El servidor no se instala en ningún otro lado: se registra en la configuración MCP de cada IA (Claude Code, Claude Desktop, VS Code, etc.), que lo arranca desde la carpeta del proyecto. Usa la ruta absoluta de `dist/index.js` (`node`), o el comando global `kobo-mcp` si ejecutaste `npm link`.
 
 ```json
 {

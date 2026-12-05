@@ -7,8 +7,8 @@ import { resolveProjectUid, safeToolCall, toolDescription } from "../helpers.js"
 export function createKoboCreateSubmissionTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
-    record: z.record(z.unknown()).optional(),
-    data: z.record(z.unknown()).optional(),
+    record: z.record(z.string(), z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
     /**
      * Crea el registro aunque falten campos obligatorios (p. ej. fichas levantadas en papel que no tienen
      * todas las secciones). Las claves deben ser la ruta completa del campo ("grupo/campo") y se envía el

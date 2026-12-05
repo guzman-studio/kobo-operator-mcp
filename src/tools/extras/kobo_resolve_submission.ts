@@ -18,7 +18,7 @@ export function createKoboResolveSubmissionTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
     query: z.string().min(1),
-    filters: z.record(z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     limit: z.number().int().positive().max(100).default(50),
   });
 

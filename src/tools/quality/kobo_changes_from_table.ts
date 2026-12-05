@@ -36,7 +36,7 @@ export function createKoboChangesFromTableTool(services: ServerServices) {
       .object({ path: z.string().min(1), keyField: z.string().min(1), keyColumn: z.string().min(1) })
       .optional(),
     /** Encabezado → ruta del campo, cuando se llaman distinto (sin esto, el encabezado es la ruta). */
-    columnMap: z.record(z.string()).optional(),
+    columnMap: z.record(z.string(), z.string()).optional(),
     /** Columnas del archivo que no se aplican (notas, nombres, etc.). */
     ignoreColumns: z.array(z.string()).optional(),
     /** Celda vacía = no tocar el campo (por defecto). Con false, una celda vacía vacía el campo. */

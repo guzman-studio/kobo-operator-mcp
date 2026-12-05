@@ -19,7 +19,7 @@ function previewRows(submissions: KoboSubmission[]): string {
 export function createKoboBulkDeleteTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
-    filter: z.record(z.unknown()),
+    filter: z.record(z.string(), z.unknown()),
     confirmationToken: z.string().optional(),
   });
 

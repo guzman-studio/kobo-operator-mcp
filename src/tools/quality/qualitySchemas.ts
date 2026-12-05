@@ -32,7 +32,7 @@ export const ruleSchema = z.discriminatedUnion("kind", [
     kind: z.literal("allowed"),
     field: z.string(),
     values: z.array(z.string()).min(1),
-    aliases: z.record(z.string()).optional(),
+    aliases: z.record(z.string(), z.string()).optional(),
     onFail,
   }),
   z.object({

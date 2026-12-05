@@ -7,7 +7,7 @@ export function createKoboDuplicateSubmissionTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
     submissionId: z.union([z.string().min(1), z.number().int().positive()]),
-    overrides: z.record(z.unknown()).optional(),
+    overrides: z.record(z.string(), z.unknown()).optional(),
   });
 
   return {

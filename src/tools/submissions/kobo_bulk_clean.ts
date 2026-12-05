@@ -11,8 +11,8 @@ import {
 export function createKoboBulkCleanTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
-    filter: z.record(z.unknown()).optional(),
-    filters: z.record(z.unknown()).optional(),
+    filter: z.record(z.string(), z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     field: z.string().min(1),
     action: bulkCleanActionSchema,
     skipConfirmation: z.boolean().default(false),

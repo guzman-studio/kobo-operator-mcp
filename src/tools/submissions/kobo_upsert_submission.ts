@@ -7,8 +7,8 @@ export function createKoboUpsertSubmissionTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
     matchBy: z.array(z.string().min(1)).min(1),
-    record: z.record(z.unknown()).optional(),
-    data: z.record(z.unknown()).optional(),
+    record: z.record(z.string(), z.unknown()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
   });
 
   return {

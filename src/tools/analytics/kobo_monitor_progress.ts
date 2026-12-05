@@ -20,7 +20,7 @@ const inputSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   target: z.number().positive().optional().describe("Meta total de registros"),
-  targetByGroup: z.record(z.number()).optional().describe("Meta por grupo (clave = valor del grupo)"),
+  targetByGroup: z.record(z.string(), z.number()).optional().describe("Meta por grupo (clave = valor del grupo)"),
   includeQuality: z.boolean().default(true).describe("Calcula también la calidad por grupo con el análisis automático"),
   outputPath: z.string().optional(),
 });

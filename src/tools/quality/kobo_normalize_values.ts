@@ -21,9 +21,9 @@ export function createKoboNormalizeValuesTool(services: ServerServices) {
     /** También une nombres incompletos (todas sus palabras aparecen en otro valor más completo). */
     allowSubset: z.boolean().default(false),
     /** Fuerza el valor final: valor original → valor deseado. */
-    overrides: z.record(z.string()).optional(),
+    overrides: z.record(z.string(), z.string()).optional(),
     validationStatus: z.enum(["approved", "rejected", "pending", "not_approved", "all"]).default("all"),
-    filters: z.record(z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     /** Máximo de grupos/cambios devueltos en la respuesta (lo demás se omite con aviso). */
     inlineLimit: z.number().int().min(1).max(2000).default(300),
   });

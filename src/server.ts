@@ -66,8 +66,12 @@ export async function createServer(
 
   for (const tool of tools) {
     let baseSchema: any = tool.inputSchema;
-    while (baseSchema instanceof z.ZodEffects) {
-      baseSchema = baseSchema._def.schema;
+    // Zod v4: preprocess/transform son ZodPipe. preprocess guarda el esquema interno en `out`;
+    // transform lo guarda en `in`.
+    while (baseSchema instanceof z.ZodPipe) {
+      baseSchema = baseSchema._def.in instanceof z.ZodTransform
+        ? baseSchema._def.out
+        : baseSchema._def.in;
     }
     const paramsSchema = baseSchema instanceof z.ZodObject ? baseSchema.shape : baseSchema;
     registerTool(

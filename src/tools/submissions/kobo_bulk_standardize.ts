@@ -11,11 +11,11 @@ import {
 export function createKoboBulkStandardizeTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
-    filter: z.record(z.unknown()).optional(),
-    filters: z.record(z.unknown()).optional(),
+    filter: z.record(z.string(), z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     field: z.string().min(1),
     strategy: bulkStandardizeStrategySchema,
-    valueMap: z.record(z.string()).optional(),
+    valueMap: z.record(z.string(), z.string()).optional(),
     skipConfirmation: z.boolean().default(false),
     confirmationToken: z.string().optional(),
   });

@@ -88,7 +88,7 @@ export function createKoboEditSubmissionTool(services: ServerServices) {
   const inputSchema = z.object({
     projectUid: z.string().optional(),
     submissionId: z.union([z.string().min(1), z.number().int().positive()]),
-    changes: z.record(z.unknown()).default({}),
+    changes: z.record(z.string(), z.unknown()).default({}),
     removeRepeatRows: z
       .object({
         path: z.string().min(1),

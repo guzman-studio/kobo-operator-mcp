@@ -75,7 +75,7 @@ const inputSchema = z.object({
     .describe("Detecta envíos repetidos de la misma unidad y rellena el que queda con lo que tengan los otros"),
   fields: z.array(z.string()).optional().describe("Limitar la copia a estos campos"),
   exclude: z.array(z.string()).optional().describe("Campos que nunca se copian"),
-  fieldMap: z.record(z.string()).optional().describe("campo origen → campo destino cuando se llaman distinto"),
+  fieldMap: z.record(z.string(), z.string()).optional().describe("campo origen → campo destino cuando se llaman distinto"),
   overwrite: z
     .boolean()
     .default(false)

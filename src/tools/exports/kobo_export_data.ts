@@ -20,7 +20,7 @@ export function createKoboExportDataTool(services: ServerServices) {
     multipleSelect: z.enum(["both", "summary", "details", "labels", "names"]).default("both"),
     name: z.string().optional(),
     query: z.string().optional(),
-    filters: z.record(z.unknown()).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
     dateRange: submissionDateRangeSchema.optional(),
     fields: z.array(z.string()).optional(),
     validationStatus: submissionValidationStatusSchema.default("all"),

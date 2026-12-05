@@ -482,7 +482,7 @@ export interface ToolRuntimeContext {
   rawContext?: unknown;
 }
 
-export interface KoboToolModule<TSchema extends z.ZodTypeAny = z.ZodTypeAny> {
+export interface KoboToolModule<TSchema extends z.ZodType = z.ZodType<any, any>> {
   name: string;
   description: string;
   inputSchema: TSchema;

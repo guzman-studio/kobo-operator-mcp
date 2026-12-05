@@ -1,5 +1,14 @@
 # Changelog
 
+## Sin publicar — 2026-12-05
+
+- **Dependencias sin vulnerabilidades** (`npm audit`: 0 en producción y desarrollo; antes 24).
+  - `zod` 3 → 4.6.7 (cambio incompatible). Ajustes en código: `z.record(clave, valor)` (v4 exige clave); `KoboToolModule` usa `z.ZodType<any, any>`; `src/server.ts` desenvuelve `ZodPipe` (lo que antes era `ZodEffects` de `preprocess`/`transform`) en lugar de `ZodEffects`. Verificado: las 76 herramientas registradas dan un objeto con `shape` tras desenvolver.
+  - `xlsx` 0.18.5 (sin parche en npm) → 0.20.3 desde el CDN oficial de SheetJS (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`). Es una dependencia por URL: si se publica el paquete, conviene revisar ese origen.
+  - `vitest` 3 → 5.1.2 (solo desarrollo).
+  - `npm audit fix` aplicado para las transitivas.
+- Pruebas: 204 pasan; `npx tsc --noEmit` sin errores; `npm run build` correcto.
+
 ## Sin publicar — 2026-11-12
 
 - **Confirmación «una sola vez»** (`KOBO_CONFIRM_ONCE=true`, apagado por defecto): tras confirmar una herramienta de escritura, las siguientes llamadas a esa misma herramienta en la misma sesión se confirman solas con el token que ella misma emite (los parámetros siguen validándose). Es genérico (`src/server.ts`, `src/config.ts`), sin tocar cada herramienta; solo se marca como confirmada si la primera llamada con token terminó bien. Al reiniciar el MCP vuelve a pedirse una vez. Pruebas: 201 pasan; los `mockServices`/contratos llevan `KOBO_CONFIRM_ONCE: false`.

@@ -14,7 +14,7 @@ export const submissionDateRangeSchema = z.object({
 
 export const submissionQueryShape = {
   query: z.string().optional(),
-  filters: z.record(z.unknown()).optional(),
+  filters: z.record(z.string(), z.unknown()).optional(),
   dateRange: submissionDateRangeSchema.optional(),
   validationStatus: submissionValidationStatusSchema.optional(),
 };
