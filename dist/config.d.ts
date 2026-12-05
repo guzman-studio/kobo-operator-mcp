@@ -1,0 +1,56 @@
+import { z } from "zod";
+declare const envSchema: z.ZodPipe<z.ZodObject<{
+    KOBO_API_URL: z.ZodDefault<z.ZodString>;
+    KOBO_TOKEN: z.ZodString;
+    KOBO_API_TOKEN: z.ZodOptional<z.ZodString>;
+    KOBO_DEFAULT_PROJECT_UID: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+    KOBO_ENABLE_LEGACY_TOOLS: z.ZodDefault<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+    KOBO_ENABLE_DELETE_TOOLS: z.ZodDefault<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+    KOBO_WRITE_ROUTE: z.ZodDefault<z.ZodEnum<{
+        auto: "auto";
+        patch: "patch";
+        openrosa: "openrosa";
+    }>>;
+    KOBO_BACKUP_DIR: z.ZodDefault<z.ZodString>;
+    KOBO_REQUEST_TIMEOUT_MS: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    KOBO_MAX_RETRIES: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    KOBO_CACHE_TTL_SECONDS: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    KOBO_CONFIRM_ONCE: z.ZodDefault<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+    KOBO_CONFIRMATION_TTL_MS: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    KOBO_SESSION_TTL_MS: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+    KOBO_LOCAL_STATE_DIR: z.ZodDefault<z.ZodString>;
+}, z.core.$strip>, z.ZodTransform<{
+    KOBO_API_URL: string;
+    KOBO_TOKEN: string;
+    KOBO_DEFAULT_PROJECT_UID: string;
+    KOBO_ENABLE_LEGACY_TOOLS: boolean;
+    KOBO_ENABLE_DELETE_TOOLS: boolean;
+    KOBO_WRITE_ROUTE: "auto" | "patch" | "openrosa";
+    KOBO_BACKUP_DIR: string;
+    KOBO_REQUEST_TIMEOUT_MS: number;
+    KOBO_MAX_RETRIES: number;
+    KOBO_CACHE_TTL_SECONDS: number;
+    KOBO_CONFIRM_ONCE: boolean;
+    KOBO_CONFIRMATION_TTL_MS: number;
+    KOBO_SESSION_TTL_MS: number;
+    KOBO_LOCAL_STATE_DIR: string;
+}, {
+    KOBO_API_URL: string;
+    KOBO_TOKEN: string;
+    KOBO_DEFAULT_PROJECT_UID: string;
+    KOBO_ENABLE_LEGACY_TOOLS: boolean;
+    KOBO_ENABLE_DELETE_TOOLS: boolean;
+    KOBO_WRITE_ROUTE: "auto" | "patch" | "openrosa";
+    KOBO_BACKUP_DIR: string;
+    KOBO_REQUEST_TIMEOUT_MS: number;
+    KOBO_MAX_RETRIES: number;
+    KOBO_CACHE_TTL_SECONDS: number;
+    KOBO_CONFIRM_ONCE: boolean;
+    KOBO_CONFIRMATION_TTL_MS: number;
+    KOBO_SESSION_TTL_MS: number;
+    KOBO_LOCAL_STATE_DIR: string;
+    KOBO_API_TOKEN?: string | undefined;
+}>>;
+export type KoboRuntimeConfig = z.infer<typeof envSchema>;
+export declare function loadConfig(source?: NodeJS.ProcessEnv): KoboRuntimeConfig;
+export {};
