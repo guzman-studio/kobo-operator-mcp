@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/MCP-Stdio%20Server-0EA5E9?style=for-the-badge" alt="MCP Server" />
   <img src="https://img.shields.io/badge/Tools-73%20activas%20(77%20total)-6366F1?style=for-the-badge" alt="77 Tools" />
   <img src="https://img.shields.io/badge/Tests-204%20passing-10B981?style=for-the-badge" alt="Tests Passing" />
-  <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="License MIT" />
+  <img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-F59E0B?style=for-the-badge" alt="License PolyForm Noncommercial 1.0.0" />
 </p>
 
 ---
@@ -353,4 +353,4 @@ kobo export mi-form --out ./datos.csv --approved --names
 
 - **Creador y mantenedor:** **Eladio Sanchez** ([@eladioguzman99-a11y](https://github.com/eladioguzman99-a11y))
 - **Repositorio oficial:** [github.com/eladioguzman99-a11y/kobo-operator-mcp](https://github.com/eladioguzman99-a11y/kobo-operator-mcp)
-- **Licencia:** Distribuido bajo licencia **MIT** — consulta el archivo [`LICENSE`](./LICENSE) para más detalles.
+- **Licencia:** **PolyForm Noncommercial 1.0.0**. Puedes usar, estudiar y modificar el MCP para fines **no comerciales**. Cualquier uso destinado principalmente a una ventaja comercial o a una compensación monetaria necesita permiso escrito del creador. Consulta [`LICENSE`](./LICENSE).

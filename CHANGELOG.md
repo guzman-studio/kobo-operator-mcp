@@ -2,6 +2,7 @@
 
 ## Sin publicar — 2026-12-05
 
+- **Licencia cambiada a PolyForm Noncommercial 1.0.0** (`LICENSE`, `package.json`, README). Uso libre para fines no comerciales; cualquier uso comercial requiere permiso escrito del creador. Las versiones que ya estaban publicadas en GitHub con MIT siguen bajo MIT.
 - **Dependencias sin vulnerabilidades** (`npm audit`: 0 en producción y desarrollo; antes 24).
   - `zod` 3 → 4.6.7 (cambio incompatible). Ajustes en código: `z.record(clave, valor)` (v4 exige clave); `KoboToolModule` usa `z.ZodType<any, any>`; `src/server.ts` desenvuelve `ZodPipe` (lo que antes era `ZodEffects` de `preprocess`/`transform`) en lugar de `ZodEffects`. Verificado: las 76 herramientas registradas dan un objeto con `shape` tras desenvolver.
   - `xlsx` 0.18.5 (sin parche en npm) → 0.20.3 desde el CDN oficial de SheetJS (`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`). Es una dependencia por URL: si se publica el paquete, conviene revisar ese origen.
